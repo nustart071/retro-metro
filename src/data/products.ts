@@ -1,4 +1,4 @@
-// Sample catalogue. Replace with Shopify data through src/lib/shop.ts.
+// Mostly sample catalog. Replace with Shopify data through src/lib/shop.ts.
 
 export type Graphic =
   | 'drip' | 'train' | 'token' | 'doors' | 'ticket' | 'moon' | 'map' | 'straps';
@@ -14,8 +14,8 @@ export interface Product {
   collection: string;
   price: Money;
   variants: Variant[];
-  /** Drawn artwork, used until there are product photos. */
-  art: { graphic: Graphic; shirt: string; backdrop: string; shirtName: string };
+  /** Shirt drawing: a built-in graphic, or an image in public/ whose background matches the shirt. */
+  art: { graphic?: Graphic; image?: string; shirt: string; backdrop: string; shirtName: string };
 }
 
 export const collections: Collection[] = [
@@ -38,6 +38,9 @@ function tee(
 }
 
 export const products: Product[] = [
+  tee('searching-for-something', 'Searching for Something', 'night-line', '32.00',
+    'Everybody is searching for something. Two wide-eyed riders and one lost little train, caught in a dripping magnifying glass.',
+    { image: 'designs/searching-for-something.webp', shirt: '#15122a', backdrop: '#2ba8a0', shirtName: 'Dark navy' }),
   tee('end-of-the-line', 'End of the Line', 'drip-line', '32.00',
     'Four route stripes run straight across the chest, then give up and melt.',
     { graphic: 'drip', shirt: '#2a1a33', backdrop: '#ffb81c', shirtName: 'Plum black' }),

@@ -29,7 +29,9 @@ On Windows PowerShell, use `npm.cmd` if `npm` is blocked by the script policy.
 
 ## Still placeholder
 
-- Products, prices, shirt artwork and About text are samples. The footer says
-  the designs and prices are; update it when real ones go in.
+- "Searching for Something" is the owner's real design. The other products and
+  the About text are samples; the footer says so, so update it as real ones go in.
+- Print-size artwork stays in the local `artwork/` folder, never in Git. Only
+  web-size copies go in `public/designs/`.
 - Checkout is disabled until Shopify is connected.
 - No shipping, returns, privacy or contact pages yet.

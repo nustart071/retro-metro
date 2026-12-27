@@ -1,5 +1,5 @@
 ---
-import type { Product } from '../lib/shop';
+import { url, type Product } from '../lib/shop';
 interface Props { product: Product }
 const { title, art } = Astro.props.product;
 const g = art.graphic;
@@ -11,6 +11,7 @@ const O = '#f4511e', Y = '#ffb81c', T = '#0d7f80', P = '#f7a8c4', K = '#2a1a33',
   <path fill="#2a1a33" opacity=".13" d="M308 172L325 208L385 180L350 100C342 80 330 66 310 58L296 53C312 110 288 200 292 290C294 340 286 380 262 415H296Q308 415 308 403Z" />
   <path fill="none" stroke="#2a1a33" stroke-opacity=".28" stroke-width="3" d="M130 43C154 86 246 86 270 43M92 172L88 140M308 172L312 140M21 167L81 195M379 167L319 195M94 403H306" />
   <path fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="4" stroke-linecap="round" d="M62 102C68 86 78 76 92 70" />
+  {art.image && <image href={url(art.image)} x="113" y="98" width="174" height="208.8" />}
   <g transform="translate(118 118) scale(.82)">
     {g === 'drip' && <g fill="none" stroke-width="20" stroke-linecap="round">
       <path stroke={O} d="M10 20H160Q184 20 184 44V176" />
