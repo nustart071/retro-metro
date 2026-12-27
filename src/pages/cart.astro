@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Tee from '../components/Tee.astro';
+import { formatMoney, getProducts, url } from '../lib/shop';
+const products = await getProducts();
+---
+<Base title="Cart" description="Your Retro Metro Drip cart.">
+  <section class="band cart">
+    <h1>Your cart</h1>
+    <div id="cart-empty">
+      <p>Nothing on board yet.</p>
+      <a class="btn" href={url('shop/')}>Shop all tees</a>
+    </div>
+    <div id="cart-full" hidden>
+      <ul id="cart-lines">
+        {products.flatMap((p) => p.variants.map((v) => (
+          <li hidden data-variant={v.id} data-price={p.price.amount} data-currency={p.price.currencyCode}>
+            <a class="cart-art" style={`background:${p.art.backdrop}`} href={url(`products/${p.handle}/`)}><Tee product={p} /></a>
+            <div><h2>{p.title}</h2><p>Size {v.title}, {formatMoney(p.price)}</p></div>
+            <div class="qty">
+              <button type="button" data-step="-1" aria-label={`Remove one ${p.title}, size ${v.title}`}>−</button>
+              <output>0</output>
+              <button type="button" data-step="1" aria-label={`Add one ${p.title}, size ${v.title}`}>+</button>
+            </div>
+          </li>
+        )))}
+      </ul>
+      <div class="total">
+        <p>Subtotal <strong id="subtotal"></strong></p>
+        <button class="btn" disabled>Checkout opens soon</button>
+      </div>
+    </div>
+  </section>
+</Base>
+<script>
+  import { MAX_QTY, readCart, setQuantity } from '../lib/cart';
+  const lines = [...document.querySelectorAll<HTMLElement>('#cart-lines li')];
+  function render() {
+    const cart = readCart();
+    let total = 0;
+    let currency = 'USD';
+    let shown = 0;
+    for (const li of lines) {
+      const qty = cart[li.dataset.variant!] ?? 0;
+      li.hidden = qty === 0;
+      if (!qty) continue;
+      shown += 1;
+      currency = li.dataset.currency!;
+      total += qty * Number(li.dataset.price);
+      li.querySelector('output')!.textContent = String(qty);
+      li.querySelector<HTMLButtonElement>('[data-step="1"]')!.disabled = qty >= MAX_QTY;
+    }
+    document.getElementById('cart-empty')!.hidden = shown > 0;
+    document.getElementById('cart-full')!.hidden = shown === 0;
+    document.getElementById('subtotal')!.textContent =
+      new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(total);
+  }
+  for (const li of lines) {
+    li.addEventListener('click', (e) => {
+      const step = (e.target as HTMLElement).closest<HTMLElement>('[data-step]')?.dataset.step;
+      if (step) setQuantity(li.dataset.variant!, (readCart()[li.dataset.variant!] ?? 0) + Number(step));
+    });
+  }
+  document.addEventListener('cart:change', render);
+  window.addEventListener('storage', render);
+  window.addEventListener('pageshow', render);
+  render();
+</script>

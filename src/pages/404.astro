@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/shop';
+---
+<Base title="Page not found">
+  <section class="band">
+    <h1>This stop is closed</h1>
+    <p>We couldn’t find that page.</p>
+    <a class="btn" href={url('shop/')}>Shop all tees</a>
+  </section>
+</Base>

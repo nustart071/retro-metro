@@ -1,0 +1,63 @@
+---
+import '@fontsource/bagel-fat-one';
+import '@fontsource-variable/overpass';
+import '../styles/global.css';
+import { url } from '../lib/shop';
+
+interface Props { title?: string; description?: string }
+const {
+  title,
+  description = 'T-shirts inspired by vintage metro trains, tokens and route maps.',
+} = Astro.props;
+const pageTitle = title ? `${title} | Retro Metro Drip` : 'Retro Metro Drip | Vintage metro T-shirts';
+const nav = [['Shop', 'shop/'], ['About', 'about/']];
+const here = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#f4511e" />
+    <link rel="canonical" href={new URL(here, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href={url('favicon.svg')} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-head">
+      <a class="logo" href={url()}>Retro Metro Drip</a>
+      <nav aria-label="Main">
+        {nav.map(([label, path]) => (
+          <a href={url(path)} aria-current={here === url(path) ? 'page' : undefined}>{label}</a>
+        ))}
+        <a class="cart-link" href={url('cart/')} aria-current={here === url('cart/') ? 'page' : undefined}>
+          Cart <span id="cart-count" aria-live="polite">0</span>
+        </a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-foot">
+      <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="foot-in">
+        <p class="foot-name">Retro Metro Drip</p>
+        <nav aria-label="Footer">
+          <a href={url('shop/')}>Shop</a><a href={url('about/')}>About</a><a href={url('cart/')}>Cart</a>
+        </nav>
+        <p>© {new Date().getFullYear()} Retro Metro Drip. Preview shop: designs and prices are samples.</p>
+      </div>
+    </footer>
+    <script>
+      import { cartCount } from '../lib/cart';
+      const badge = document.getElementById('cart-count')!;
+      const show = () => { badge.textContent = String(cartCount()); };
+      show();
+      document.addEventListener('cart:change', show);
+      window.addEventListener('storage', show);
+      window.addEventListener('pageshow', show);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroTrain from '../components/HeroTrain.astro';
+import Drips from '../components/Drips.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { getCollections, getProducts, url } from '../lib/shop';
+const products = await getProducts();
+const collections = await getCollections();
+---
+<Base>
+  <section class="hero">
+    <div class="hero-in">
+      <div class="hero-text">
+        <h1>Old metro lines, freshly dripped</h1>
+        <p>T-shirts inspired by vintage trains, brass tokens and route maps that got a little out of hand.</p>
+        <a class="btn" href={url('shop/')}>Shop all tees</a>
+      </div>
+      <HeroTrain />
+    </div>
+  </section>
+  <Drips color="#f4511e" />
+
+  <section class="band">
+    <div class="head-row"><h2>Now arriving</h2><a href={url('shop/')}>See all {products.length} tees</a></div>
+    <ul class="grid">{products.slice(0, 4).map((product) => <ProductCard product={product} />)}</ul>
+  </section>
+
+  <section class="band routes">
+    <h2>Pick your line</h2>
+    <p class="lead">Every stop is a shirt.</p>
+    {collections.map((c) => (
+      <div class="route" style={`--line:${c.color}`}>
+        <h3><a href={url(`shop/?line=${c.handle}`)}>{c.title}</a></h3>
+        <p>{c.description}</p>
+        <ul>
+          {products.filter((p) => p.collection === c.handle).map((p) => (
+            <li><a href={url(`products/${p.handle}/`)}>{p.title}</a></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+</Base>

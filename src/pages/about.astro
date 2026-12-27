@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroTrain from '../components/HeroTrain.astro';
+import { url } from '../lib/shop';
+---
+<Base title="About" description="About Retro Metro Drip.">
+  <section class="hero about">
+    <div class="hero-in">
+      <div class="hero-text">
+        <h1>We never got over the metro</h1>
+        <p>The striped carriages. The brass tokens. The maps that made a whole city look simple.</p>
+        <p>Retro Metro Drip takes the graphics of an older kind of commute, lets the paint run, and puts the result on a T-shirt.</p>
+        <a class="btn" href={url('shop/')}>Shop all tees</a>
+      </div>
+      <HeroTrain />
+    </div>
+  </section>
+</Base>

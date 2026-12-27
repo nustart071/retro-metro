@@ -1,0 +1,15 @@
+---
+import Tee from './Tee.astro';
+import { formatMoney, url, type Product } from '../lib/shop';
+interface Props { product: Product; heading?: 'h2' | 'h3' }
+const { product, heading: Heading = 'h3' } = Astro.props;
+---
+<li class="card" data-collection={product.collection}>
+  <a href={url(`products/${product.handle}/`)}>
+    <div class="card-art" style={`background:${product.art.backdrop}`}><Tee product={product} /></div>
+    <div class="card-text">
+      <Heading>{product.title}</Heading>
+      <p>{formatMoney(product.price)}</p>
+    </div>
+  </a>
+</li>

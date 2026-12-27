@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { getCollections, getProducts } from '../lib/shop';
+const products = await getProducts();
+const collections = await getCollections();
+---
+<Base title="Shop" description="All Retro Metro Drip T-shirts.">
+  <section class="band">
+    <h1>All tees</h1>
+    <div class="filters" role="group" aria-label="Filter by line">
+      <button type="button" data-line="" aria-pressed="true">All lines</button>
+      {collections.map((c) => (
+        <button type="button" data-line={c.handle} aria-pressed="false" style={`--line:${c.color}`}>{c.title}</button>
+      ))}
+    </div>
+    <ul class="grid">{products.map((product) => <ProductCard product={product} heading="h2" />)}</ul>
+  </section>
+</Base>
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filters button')];
+  const cards = [...document.querySelectorAll<HTMLElement>('.card')];
+  function apply(line: string) {
+    if (!buttons.some((b) => b.dataset.line === line)) line = '';
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.line === line)));
+    cards.forEach((card) => { card.hidden = line !== '' && card.dataset.collection !== line; });
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const line = b.dataset.line!;
+    history.replaceState(null, '', line ? `?line=${line}` : location.pathname);
+    apply(line);
+  }));
+  apply(new URLSearchParams(location.search).get('line') ?? '');
+</script>
