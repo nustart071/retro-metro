@@ -2,7 +2,7 @@
 import '@fontsource/bagel-fat-one';
 import '@fontsource-variable/overpass';
 import '../styles/global.css';
-import { url } from '../lib/shop';
+import { getCollections, url } from '../lib/shop';
 
 interface Props { title?: string; description?: string }
 const {
@@ -12,12 +12,13 @@ const {
 const pageTitle = title ? `${title} | Retro Metro Drip` : 'Retro Metro Drip | Vintage metro T-shirts';
 const nav = [['Shop', 'shop/'], ['About', 'about/']];
 const here = Astro.url.pathname;
+const collections = await getCollections();
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={pageTitle} />
@@ -30,14 +31,25 @@ const here = Astro.url.pathname;
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-head">
       <a class="logo" href={url()}>Retro Metro Drip</a>
-      <nav aria-label="Main">
+      <nav class="main-nav" aria-label="Main">
         {nav.map(([label, path]) => (
           <a href={url(path)} aria-current={here === url(path) ? 'page' : undefined}>{label}</a>
         ))}
-        <a class="cart-link" href={url('cart/')} aria-current={here === url('cart/') ? 'page' : undefined}>
-          Cart <span id="cart-count" aria-live="polite">0</span>
-        </a>
       </nav>
+      <a class="cart-link" href={url('cart/')} aria-current={here === url('cart/') ? 'page' : undefined}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4zM8.5 10V7a3.5 3.5 0 0 1 7 0v3" /></svg>
+        <span class="cart-word">Cart</span> <span id="cart-count" aria-live="polite">0</span>
+      </a>
+      <details class="menu" id="menu">
+        <summary aria-label="Menu"><span class="bars" aria-hidden="true"></span></summary>
+        <nav aria-label="Mobile">
+          <a href={url('shop/')} aria-current={here === url('shop/') ? 'page' : undefined}>Shop all tees</a>
+          {collections.map((c) => (
+            <a class="menu-line" style={`--line:${c.color}`} href={url(`shop/?line=${c.handle}`)}>{c.title}</a>
+          ))}
+          <a href={url('about/')} aria-current={here === url('about/') ? 'page' : undefined}>About</a>
+        </nav>
+      </details>
     </header>
     <main id="main"><slot /></main>
     <footer class="site-foot">
@@ -58,6 +70,18 @@ const here = Astro.url.pathname;
       document.addEventListener('cart:change', show);
       window.addEventListener('storage', show);
       window.addEventListener('pageshow', show);
+
+      // Phone menu: close on Escape, on an outside tap, and when leaving the page.
+      const menu = document.getElementById('menu') as HTMLDetailsElement;
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !menu.open) return;
+        menu.open = false;
+        menu.querySelector('summary')!.focus();
+      });
+      document.addEventListener('click', (e) => {
+        if (!menu.contains(e.target as Node)) menu.open = false;
+      });
+      window.addEventListener('pagehide', () => { menu.open = false; });
     </script>
   </body>
 </html>
